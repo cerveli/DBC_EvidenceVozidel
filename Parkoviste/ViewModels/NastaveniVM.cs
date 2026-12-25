@@ -43,9 +43,9 @@ public class RadekNastaveni
     {
         if (!Zmeneno) return;
         Pravidla.ZkusSazbu(Sazba, out var sazba);
-        var data = new TypMista { TypMistaId = puvodni.TypMistaId, NazevTypu = Nazev, RowVersion = puvodni.RowVersion,
-            PocetMist = puvodni.PocetMist, HodinovaSazba = puvodni.HodinovaSazba };
-        Globals.context.Entry(data).State = EntityState.Unchanged;
+        var data = Globals.context.TypyMist.Single(t => t.TypMistaId == puvodni.TypMistaId);
+        if (!data.RowVersion.SequenceEqual(puvodni.RowVersion))
+            throw new DbUpdateConcurrencyException();
         data.PocetMist = int.Parse(Kapacita);
         data.HodinovaSazba = sazba;
     }

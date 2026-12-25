@@ -61,10 +61,9 @@ public class OdjezdVM : EditorVM
     protected override void PripravZmeny()
     {
         Globals.Cas(Odjezd, out var doKdy);
-        // Připojíme pouze jeden řádek s původní verzí, bez změny vozidla a kategorie.
-        var data = new Parkovani { ParkovaniId = pobyt.ParkovaniId, RowVersion = pobyt.RowVersion,
-            CasPrijezdu = Prijezd, VozidloId = pobyt.VozidloId, TypMistaId = pobyt.TypMistaId };
-        Globals.context.Entry(data).State = EntityState.Unchanged;
+        var data = Globals.context.Parkovani.Single(p => p.ParkovaniId == pobyt.ParkovaniId);
+        if (data.CasOdjezdu != null || !data.RowVersion.SequenceEqual(pobyt.RowVersion))
+            throw new DbUpdateConcurrencyException();
         data.CasOdjezdu = doKdy;
         data.Zaplaceno = Zaplaceno;
     }
