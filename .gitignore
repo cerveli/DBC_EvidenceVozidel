@@ -1,0 +1,14 @@
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.mdf
+*.ldf
+*.bak
+*.pubxml
+*.log
+~$*
+TestResults/
+artifacts/
+FodyWeavers.xsd

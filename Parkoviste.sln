@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Parkoviste", "Parkoviste\Parkoviste.csproj", "{B8938993-BB01-4B10-86FE-3DDCF000EA13}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DataEntity", "DataEntity\DataEntity.csproj", "{A3218D41-40A9-45FC-AE0A-BB5223F6B081}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Testy", "Testy\Testy.csproj", "{D1CEE439-03DE-40A5-AD8A-765DE22B5FCF}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {B8938993-BB01-4B10-86FE-3DDCF000EA13}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {B8938993-BB01-4B10-86FE-3DDCF000EA13}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {B8938993-BB01-4B10-86FE-3DDCF000EA13}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {B8938993-BB01-4B10-86FE-3DDCF000EA13}.Release|Any CPU.Build.0 = Release|Any CPU
+        {A3218D41-40A9-45FC-AE0A-BB5223F6B081}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A3218D41-40A9-45FC-AE0A-BB5223F6B081}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A3218D41-40A9-45FC-AE0A-BB5223F6B081}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {A3218D41-40A9-45FC-AE0A-BB5223F6B081}.Release|Any CPU.Build.0 = Release|Any CPU
+        {D1CEE439-03DE-40A5-AD8A-765DE22B5FCF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {D1CEE439-03DE-40A5-AD8A-765DE22B5FCF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {D1CEE439-03DE-40A5-AD8A-765DE22B5FCF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {D1CEE439-03DE-40A5-AD8A-765DE22B5FCF}.Release|Any CPU.Build.0 = Release|Any CPU
+    EndGlobalSection
+EndGlobal
