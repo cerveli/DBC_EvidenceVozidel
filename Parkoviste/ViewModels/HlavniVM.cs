@@ -73,11 +73,8 @@ public class HlavniVM : BaseVM
         Vybrany = null;
         Mista.Clear();
         foreach (var m in mista) Mista.Add(m);
-        using (Prehled.DeferRefresh())
-        {
-            Pobyty.Clear();
-            foreach (var p in pobyty) Pobyty.Add(p);
-        }
+        Pobyty.Clear();
+        foreach (var p in pobyty) Pobyty.Add(p);
         Souhrn = $"Volno {mista.Sum(t => (long)t.Volno)} z {mista.Sum(t => (long)t.Kapacita)} míst";
         Stav = $"Aktualizováno {DateTime.Now:dd.MM.yyyy HH:mm:ss}";
     }
