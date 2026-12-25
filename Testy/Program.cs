@@ -150,8 +150,11 @@ internal static class Program
         n.Radky[1].Sazba = "17,50";
         foreach (var r in n.Radky)
             Console.WriteLine($"{r.Nazev}: {r.Kapacita} míst, sazba {r.Sazba}, změna {r.Zmeneno}, chyba {r.Chyba}");
+        db.SavingChanges += (_, _) => Console.WriteLine("Před zápisem: " + db.ChangeTracker.DebugView.ShortView);
+        db.SavedChanges += (_, e) => Console.WriteLine($"Zapsáno řádků: {e.EntitiesSavedCount}");
         Over(n.UlozitCommand.CanExecute(null), "Po opravě vstupů je ukládání povoleno. " + n.Chyba);
         Nahled(nw, "Nastaveni");
+        Over(n.Zmeneno && n.Radky[0].Kapacita == "21", "Hodnota v editoru před potvrzením");
         n.UlozitCommand.Execute(null);
         Over(n.Ulozeno, "Formulář potvrdil uložení");
         foreach (var r in db.TypyMist.AsNoTracking().ToList())
