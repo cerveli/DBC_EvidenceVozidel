@@ -54,7 +54,8 @@ public static class Globals
         try
         {
             priprav();
-            context.SaveChanges();
+            if (context.SaveChanges() == 0)
+                throw new ValidationException("Žádná změna se neuložila. Zkontrolujte zadané údaje.");
             context.ChangeTracker.Clear();
             return true;
         }
