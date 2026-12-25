@@ -2,7 +2,7 @@ name: Kontrola parkoviště
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/kontrola.yml', 'Parkoviste.sln']
+    paths: ['**.cs', '**.csproj', '**.xaml', '**.xml', '**.sql', '**.json', '**.sln', '.github/workflows/kontrola.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,37 +11,29 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 9.0.x
-      - name: Příprava modelu EF Core
-        if: hashFiles('DataEntity/Migrations/*Snapshot.cs') == ''
+      - name: Sestavení řešení
+        run: dotnet build Parkoviste.sln -c Release -warnaserror
+      - name: Testy databáze a WPF
         run: |
-          dotnet tool install dotnet-ef --tool-path .tools --version 9.0.9
-          .\.tools\dotnet-ef migrations add Vychozi --project DataEntity --verbose
-      - name: Vygenerované migrace
-        if: hashFiles('Parkoviste.sln') == ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: Migrace
-          path: DataEntity/Migrations/*.cs
-          if-no-files-found: error
-      - name: Sestavení řešení a testy na SQL Serveru
-        if: hashFiles('Parkoviste.sln') != ''
-        run: |
-          dotnet build Parkoviste.sln -c Release
-          if ($LASTEXITCODE) { exit 1 }
           sqllocaldb start MSSQLLocalDB
           dotnet run --project Testy -c Release --no-build
-      - name: Příprava aplikace pro Windows
-        if: hashFiles('Parkoviste.sln') != ''
-        run: dotnet publish Parkoviste -c Release --no-build -o vystup
-      - uses: actions/upload-artifact@v4
-        if: hashFiles('Parkoviste.sln') != ''
+      - name: Náhledy oken při testování
+        if: always()
+        uses: actions/upload-artifact@v6
         with:
-          name: Parkoviste-Windows
+          name: Nahledy
+          path: nahledy/*.png
+          if-no-files-found: ignore
+      - name: Aplikace pro Windows x64
+        run: dotnet publish Parkoviste/Parkoviste.csproj -c Release -r win-x64 --self-contained true -o vystup
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Parkoviste-Windows-x64
           path: vystup/
           if-no-files-found: error
