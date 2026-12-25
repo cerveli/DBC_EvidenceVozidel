@@ -11,6 +11,14 @@ using System.Windows.Threading;
 
 namespace Testy;
 
+// Použijeme zdroje App.xaml. Běžný start WPF by při prvním průchodu dispatcherem
+// otevřel také provozní databázi a druhé hlavní okno.
+internal sealed class TestovaciAplikace : App
+{
+    protected override void OnStartup(StartupEventArgs e) { }
+    protected override void OnExit(ExitEventArgs e) { }
+}
+
 internal static class Program
 {
     private static int hotovo;
@@ -19,7 +27,7 @@ internal static class Program
     public static void Main()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("cs-CZ");
-        var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var app = new TestovaciAplikace { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.InitializeComponent();
         Globals.Upozorni = text => throw new InvalidOperationException(text);
         PravidlaCeny();
@@ -139,6 +147,8 @@ internal static class Program
         zdroj.Listeners.Add(listener);
         var okno = new HlavniView();
         Vykresli(okno);
+        Over(ReferenceEquals(Globals.context, db) && db.Database.GetDbConnection().Database.StartsWith("DBC_Test_"),
+            "Po otevření oken zůstává aktivní testovací databáze");
         var vm = (HlavniVM)okno.DataContext;
         Over(vm.Pobyty.Count == 0 && vm.Mista.Sum(x => x.Volno) == 25, "Prázdný přehled");
         var n = new NastaveniVM();
@@ -150,7 +160,11 @@ internal static class Program
         n.Radky[1].Sazba = "17,50";
         foreach (var r in n.Radky)
             Console.WriteLine($"{r.Nazev}: {r.Kapacita} míst, sazba {r.Sazba}, změna {r.Zmeneno}, chyba {r.Chyba}");
-        db.SavingChanges += (_, _) => Console.WriteLine("Před zápisem: " + db.ChangeTracker.DebugView.ShortView);
+        db.SavingChanges += (_, _) =>
+        {
+            if (!ReferenceEquals(db, Globals.context) || !db.Database.GetDbConnection().Database.StartsWith("DBC_Test_"))
+                throw new InvalidOperationException("Neplatný kontext pro testy.");
+        };
         db.SavedChanges += (_, e) => Console.WriteLine($"Zapsáno řádků: {e.EntitiesSavedCount}");
         Over(n.UlozitCommand.CanExecute(null), "Po opravě vstupů je ukládání povoleno. " + n.Chyba);
         Nahled(nw, "Nastaveni");
