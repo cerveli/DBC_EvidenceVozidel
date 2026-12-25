@@ -7,7 +7,7 @@ using System.Globalization;
 namespace Parkoviste;
 
 [AddINotifyPropertyChangedInterface]
-public class RadekNastaveni
+public class RadekNastaveni : BaseVM
 {
     private readonly TypMista puvodni;
     public string Nazev => puvodni.NazevTypu;
@@ -24,8 +24,8 @@ public class RadekNastaveni
         Sazba = typ.HodinovaSazba.ToString("F2", CultureInfo.GetCultureInfo("cs-CZ"));
     }
 
-    public bool Zmeneno => Kapacita != puvodni.PocetMist.ToString() ||
-        Sazba != puvodni.HodinovaSazba.ToString("F2", CultureInfo.GetCultureInfo("cs-CZ"));
+    public bool Zmeneno => !int.TryParse(Kapacita, out var mist) || mist != puvodni.PocetMist ||
+        !Pravidla.ZkusSazbu(Sazba, out var sazba) || sazba != puvodni.HodinovaSazba;
 
     public string Chyba
     {

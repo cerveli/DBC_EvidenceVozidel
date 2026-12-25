@@ -1,7 +1,17 @@
+using System.ComponentModel;
+using System.Windows.Input;
+
 namespace Parkoviste;
 
 public abstract class BaseVM
 {
+    protected BaseVM()
+    {
+        // Přepočítá povolené příkazy i po změně dat bez stisknutí klávesy.
+        if (this is INotifyPropertyChanged zdroj)
+            zdroj.PropertyChanged += (_, _) => CommandManager.InvalidateRequerySuggested();
+    }
+
     protected static void Proved(Action akce)
     {
         try { akce(); }
