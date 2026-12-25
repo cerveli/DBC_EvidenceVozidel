@@ -11,14 +11,6 @@ using System.Windows.Threading;
 
 namespace Testy;
 
-// Použijeme zdroje App.xaml. Běžný start WPF by při prvním průchodu dispatcherem
-// otevřel také provozní databázi a druhé hlavní okno.
-internal sealed class TestovaciAplikace : App
-{
-    protected override void OnStartup(StartupEventArgs e) { }
-    protected override void OnExit(ExitEventArgs e) { }
-}
-
 internal static class Program
 {
     private static int hotovo;
@@ -27,8 +19,9 @@ internal static class Program
     public static void Main()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("cs-CZ");
-        var app = new TestovaciAplikace { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        app.InitializeComponent();
+        // Používáme stejné styly jako běžná aplikace. Její OnStartup by ale otevřel provozní databázi.
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Resources = new ResourceDictionary { Source = new Uri("/Parkoviste;component/Styly.xaml", UriKind.Relative) };
         Globals.Upozorni = text => throw new InvalidOperationException(text);
         PravidlaCeny();
         string jmeno = "DBC_Test_" + Guid.NewGuid().ToString("N");
