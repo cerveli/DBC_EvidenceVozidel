@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Parkoviste": {
+      "commandName": "Project"
+    },
+    "Ukázka z analýzy": {
+      "commandName": "Project",
+      "commandLineArgs": "--ukazka"
+    }
+  }
+}
