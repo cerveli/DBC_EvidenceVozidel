@@ -114,6 +114,22 @@ internal static class Program
         okno.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
     }
 
+    private static void Nahled(Window okno, string jmeno)
+    {
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") return;
+        okno.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        okno.UpdateLayout();
+        var plocha = (FrameworkElement)okno.Content;
+        var obraz = new System.Windows.Media.Imaging.RenderTargetBitmap((int)plocha.ActualWidth,
+            (int)plocha.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        obraz.Render(plocha);
+        var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(obraz));
+        Directory.CreateDirectory("nahledy");
+        using var soubor = File.Create($"nahledy/{jmeno}.png");
+        png.Save(soubor);
+    }
+
     private static void Okna(ParkovisteContext db)
     {
         var zdroj = PresentationTraceSources.DataBindingSource;
@@ -132,8 +148,16 @@ internal static class Program
         Over(!n.UlozitCommand.CanExecute(null), "Neplatná kapacita");
         n.Radky[0].Kapacita = "21";
         n.Radky[1].Sazba = "17,50";
+        foreach (var r in n.Radky)
+            Console.WriteLine($"{r.Nazev}: {r.Kapacita} míst, sazba {r.Sazba}, změna {r.Zmeneno}, chyba {r.Chyba}");
+        Over(n.UlozitCommand.CanExecute(null), "Po opravě vstupů je ukládání povoleno. " + n.Chyba);
+        Nahled(nw, "Nastaveni");
         n.UlozitCommand.Execute(null);
-        Over(n.Ulozeno && db.TypyMist.Any(t => t.HodinovaSazba == 17.50m), "Uložení nastavení");
+        Over(n.Ulozeno, "Formulář potvrdil uložení");
+        foreach (var r in db.TypyMist.AsNoTracking().ToList())
+            Console.WriteLine($"SQL {r.NazevTypu}: {r.PocetMist} míst, sazba {r.HodinovaSazba}");
+        Over(db.TypyMist.AsNoTracking().Single(t => t.TypMistaId == 1).PocetMist == 21, "Nová kapacita v databázi");
+        Over(db.TypyMist.AsNoTracking().Single(t => t.TypMistaId == 2).HodinovaSazba == 17.50m, "Uložení nastavení");
         var p = new PrijezdVM();
         var pw = Dialogy.Vytvor(p);
         Vykresli(pw);
@@ -146,6 +170,8 @@ internal static class Program
         p.Spz = "1P2 3456";
         p.Druh = DruhVozidla.Osobni;
         p.Prijezd = "03.01.2025 08:10";
+        Over(p.UlozitCommand.CanExecute(null), "Povolený příjezd. " + p.Chyba);
+        Nahled(pw, "Prijezd");
         p.UlozitCommand.Execute(null);
         vm.Nacti();
         Over(p.Ulozeno && vm.Pobyty.Single().Spz == "1P23456", "Příjezd nového vozidla přes formulář");
@@ -154,6 +180,7 @@ internal static class Program
         vm.Hledat = "1p2";
         vm.Vybrany = vm.Pobyty.Single();
         Over(vm.OdjezdCommand.CanExecute(null), "Výběr aktivního pobytu");
+        Nahled(okno, "Hlavni");
         var o = new OdjezdVM(vm.Vybrany.Id);
         var ow = Dialogy.Vytvor(o);
         Vykresli(ow);
@@ -163,6 +190,8 @@ internal static class Program
         o.Odjezd = "03.01.2025 09:35";
         Over(!o.Zaplaceno && !o.UlozitCommand.CanExecute(null), "Změna času ruší potvrzení úhrady");
         o.Zaplaceno = true;
+        Over(o.UlozitCommand.CanExecute(null), "Povolený odjezd. " + o.Chyba);
+        Nahled(ow, "Odjezd");
         o.UlozitCommand.Execute(null);
         vm.Nacti();
         Over(o.Ulozeno && vm.Pobyty.Count == 0 && vm.Mista.Sum(t => t.Volno) == 26, "Uvolnění místa po úhradě");
