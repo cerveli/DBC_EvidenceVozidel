@@ -1,0 +1,47 @@
+name: Kontrola parkoviště
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/kontrola.yml', 'Parkoviste.sln']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  overeni:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Příprava modelu EF Core
+        if: hashFiles('DataEntity/Migrations/*Snapshot.cs') == ''
+        run: |
+          dotnet tool install dotnet-ef --tool-path .tools --version 9.0.9
+          .\.tools\dotnet-ef migrations add Vychozi --project DataEntity --verbose
+      - name: Vygenerované migrace
+        if: hashFiles('Parkoviste.sln') == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Migrace
+          path: DataEntity/Migrations/*.cs
+          if-no-files-found: error
+      - name: Sestavení řešení a testy na SQL Serveru
+        if: hashFiles('Parkoviste.sln') != ''
+        run: |
+          dotnet build Parkoviste.sln -c Release
+          if ($LASTEXITCODE) { exit 1 }
+          sqllocaldb start MSSQLLocalDB
+          dotnet run --project Testy -c Release --no-build
+      - name: Příprava aplikace pro Windows
+        if: hashFiles('Parkoviste.sln') != ''
+        run: dotnet publish Parkoviste -c Release --no-build -o vystup
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('Parkoviste.sln') != ''
+        with:
+          name: Parkoviste-Windows
+          path: vystup/
+          if-no-files-found: error
